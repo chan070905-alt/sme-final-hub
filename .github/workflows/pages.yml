@@ -1,0 +1,36 @@
+# 可选：让 GitHub Actions 自动开启 Pages（无需手动去 Settings 点）
+# 使用方法：
+#   1. 在仓库里新建目录 .github/workflows/
+#   2. 把本文件放进去，改名为 pages.yml
+#   3. 到 https://github.com/<用户名>/<仓库名>/settings/actions
+#      把 Workflow permissions 设为 "Read and write permissions"
+#   4. 推送后 Actions 会自动把站点发布出去
+name: Deploy static site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'          # 仓库根目录即站点根目录，index.html 在此
+      - id: deployment
+        uses: actions/deploy-pages@v4
