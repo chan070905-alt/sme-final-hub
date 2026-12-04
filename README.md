@@ -11,7 +11,7 @@
 本仓库已启用 GitHub Pages（main 分支根目录），访问地址：
 
 ```
-https://<你的用户名>.github.io/sme-final-hub/
+https://chan070905-alt.github.io/sme-final-hub/
 ```
 
 首次部署后若 404，等待 1–2 分钟让 Pages 构建完成，强制刷新即可。
