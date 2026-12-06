@@ -31,6 +31,11 @@
 .task-check:checked::after{content:'✓';font:700 15px/1 var(--sans)}
 .task-check:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 @media(forced-colors:active){.task-check{appearance:auto}.task-check:checked::after{content:none}}
+.finish-party{position:fixed;z-index:10;inset:auto 12px max(14px,env(safe-area-inset-bottom)) 12px;width:auto;max-width:500px;margin-inline:auto;overflow:hidden;border:2px solid #e7bc75;border-radius:14px;background:#162b3d;color:#fff1d1;box-shadow:0 10px 38px #13242055;pointer-events:none}
+.finish-party h2{padding:11px 8px 0;text-align:center;font-size:clamp(17px,4vw,22px);line-height:1.2;letter-spacing:.08em}
+.finish-party canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.finish-team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 25% 11px;background:#14283a;text-align:center;font-size:clamp(11px,2.9vw,13px);font-weight:700;line-height:1.35}
+.finish-team span{white-space:nowrap}
 </style></head>
 <body><header class="top"><div class="wrap"><div class="brandline"><div class="brand"><i class="mark" aria-hidden="true"></i> SME CASE COMPETITION</div><span class="date">2026.12.05–06</span></div>
 <div class="hero"><div><h1>决赛 <em>24</em> 小时协作台</h1><p class="subtitle">周六 08:30 发题　·　周日 09:00 签到即开赛　·　展示 5 分钟＋答辩 5 分钟</p></div>
@@ -65,6 +70,11 @@
 <div class="card"><div class="eyeline"><span>12 月 5 日夜间至 6 日上午</span><span>23:40–次日 09:00</span></div><h2 tabindex="-1">休息、晨练与到场</h2><div class="who">参与　<b>四人</b></div>
 <div class="delivery"><strong>阶段交付</strong><span>主讲、翻页和接题的人都已就位，现场版与备用版随手可开。</span></div>
 <ol class="steps"><li><time>23:40–06:40</time><div><h4><label class="task-label"><input type="checkbox" class="task-check" data-task="21"><span>休息与集合</span></label></h4><p>收好最终文件、设好闹钟，四人约定早上集合的位置。</p></div></li><li><time>06:40–07:35</time><div><h4><label class="task-label"><input type="checkbox" class="task-check" data-task="22"><span>早餐，再完整跑一次 5＋5</span></label></h4><p>以最终文件计时展示 5 分钟，接着模拟答辩 5 分钟。最后只调整卡壳的交接和最难的一题。</p></div></li><li><time>07:35–08:30</time><div><h4><label class="task-label"><input type="checkbox" class="task-check" data-task="23"><span>出发、准备设备</span></label></h4><p>按实际路程提前出发。带好电脑、电源、转接头和离线备份，争取在 24 小时准备结束前到达场地附近。</p></div></li><li><time>08:30–09:00</time><div><h4><label class="task-label"><input type="checkbox" class="task-check" data-task="24"><span>集合候场</span></label></h4><p>周日 09:00 签到即开赛。进入现场时就准备好展示 5 分钟、Q&amp;A 5 分钟。</p></div></li></ol><div class="worklinks"><a class="resource canva " href="https://khsj.cn/h2ucbxzfalm840e" target="_blank" rel="noopener noreferrer"><span aria-hidden="true" class="toolicon">C</span><span class="reslabel"><b>Canva 可画</b></span></a></div></div></details></div></div></main>
+<aside id="finishParty" class="finish-party" aria-labelledby="finishTitle" hidden>
+  <h2 id="finishTitle">我们完成商赛啦！</h2>
+  <canvas width="240" height="92" aria-hidden="true"></canvas>
+  <div class="finish-team"><span>ZHU</span><span>Boring</span><span>琳</span><span>天行</span></div>
+</aside>
 <script>
 (function(){
 'use strict';
@@ -101,14 +111,166 @@ function initialStage(){
 go(initialStage(),false);
 window.addEventListener('hashchange',()=>{if(getStage(location.hash.slice(1)))go(location.hash.slice(1),true);});
 wide.addEventListener('change',()=>{if(wide.matches)go(selected,false);});
+const finishParty=document.getElementById('finishParty');
+const partyCanvas=finishParty.querySelector('canvas');
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const partyDuration=4200;
+const groundY=86;
+const outline='#141c2d';
+const teammates=[
+  {x:75,entry:-26,skin:'#e6ad82',hair:'#231f28',shine:'#4c3e47',jacket:'#2d5b78',light:'#4387a5',tie:'#eed08a',style:'tousled',glasses:true},
+  {x:105,entry:-13,skin:'#f0bd9a',hair:'#35262c',shine:'#61424c',jacket:'#735075',light:'#a8739b',tie:'#f0bdad',style:'ponytail'},
+  {x:135,entry:13,skin:'#f1c09e',hair:'#2a222b',shine:'#54414d',jacket:'#376958',light:'#66a084',tie:'#f5d185',style:'bun'},
+  {x:165,entry:26,skin:'#e9b58a',hair:'#262331',shine:'#50465b',jacket:'#675641',light:'#9e805b',tie:'#98cde0',style:'fringe',glasses:true}
+];
+const bursts=[
+  {x:37,y:23,at:820,colors:['#ffce83','#f58f80','#fff0ce']},
+  {x:203,y:22,at:1010,colors:['#8ed6d1','#f6db9a','#d9f5ed']},
+  {x:119,y:17,at:1330,colors:['#f7cf84','#ed8cb6','#fff0cd']},
+  {x:61,y:27,at:2010,colors:['#c6a9ed','#f1b6ce','#f9eaca']},
+  {x:176,y:24,at:2250,colors:['#9fdbc6','#f9da89','#fff3cc']},
+  {x:122,y:20,at:2660,colors:['#ffd286','#f7a58d','#fff0d6']}
+];
+let partyFrame=0;
+let partyTimer=0;
+function drawParty(ctx,elapsed,still){
+  function pixel(color,x,y,width=1,height=1){
+    ctx.fillStyle=color;
+    ctx.fillRect(Math.round(x),Math.round(y),width,height);
+  }
+  pixel('#162b3d',0,0,240,92);
+  for(let i=0;i<34;i++){
+    pixel(i%6===0?'#e4c68b':'#527384',(19+47*i)%240,(7+17*i)%68,i%6===0?2:1);
+  }
+  for(let x=0;x<240;x+=8){
+    const ridge=56+Math.round(Math.sin(x/19)*5+Math.cos(x/33)*3);
+    pixel('#1b3548',x,ridge,8,groundY-ridge);
+    pixel('#244563',x,68+Math.round(Math.sin(x/24)*4),8,24);
+  }
+  pixel('#14283a',0,groundY,240,6);
+  pixel('#4e756f',23,groundY,194,2);
+  for(let x=27;x<215;x+=9){pixel(x%2?'#345e61':'#d2b277',x,groundY+2,3);}
+
+  bursts.forEach(({x,y,at,colors},index)=>{
+    const age=still?(index<3?250+55*index:1600):elapsed-at;
+    if(age< -270||age>960)return;
+    if(age<0){
+      const rise=Math.pow(1+age/270,.7);
+      const rocketY=groundY+(y-groundY)*rise;
+      pixel(colors[2],x,rocketY,2,2);
+      pixel(colors[0],x,rocketY+3,1,4);
+      return;
+    }
+    ctx.globalAlpha=Math.min(1,(960-age)/440);
+    const spread=1-Math.exp(-age/245);
+    for(let i=0;i<20;i++){
+      const angle=i*Math.PI/10+index*.3;
+      const radius=(i%2?18:25)*spread;
+      const sparkX=x+Math.cos(angle)*radius;
+      const sparkY=y+Math.sin(angle)*radius*.72+(age/960)**2*13;
+      pixel(colors[i%3],sparkX,sparkY,i%5===0?2:1,i%5===0?2:1);
+      if(i%4===0)pixel(colors[0],x+(sparkX-x)*.7,y+(sparkY-y)*.7);
+    }
+    ctx.globalAlpha=1;
+  });
+
+  const approach=Math.min(1,elapsed/850);
+  const ease=1-(1-approach)**2;
+  const joined=approach===1;
+  const jump=Math.max(0,Math.sin((elapsed-850)*Math.PI/560));
+  const lift=joined&&!still&&elapsed<2950?Math.round(jump*8):0;
+  const team=teammates.map((person,index)=>{
+    const step=joined?0:Math.round(Math.sin(elapsed/55+index)*2);
+    const x=Math.round(person.x+person.entry*(1-ease));
+    const y=groundY-35-lift-(joined?0:Math.abs(step));
+    pixel('#203b46',x-10,groundY+1,21,2);
+    return {...person,x,y,step};
+  });
+  if(joined){
+    team.slice(0,-1).forEach((person,index)=>{
+      const next=team[index+1];
+      const mid=(person.x+next.x)/2;
+      const y=person.y+25;
+      pixel(outline,person.x+7,y-2,6,5);
+      pixel(outline,next.x-12,y-2,6,5);
+      pixel(outline,mid-5,y,11,5);
+      pixel(person.light,person.x+8,y-1,5,3);
+      pixel(next.light,next.x-12,y-1,5,3);
+      pixel(person.light,mid-4,y+1,3,2);
+      pixel(next.light,mid+2,y+1,3,2);
+      pixel(person.skin,mid-2,y+1,2,3);
+      pixel(next.skin,mid,y+1,2,3);
+    });
+  }
+  team.forEach((person,index)=>{
+    const {x,y,step,skin,hair,shine,jacket,light,tie,style,glasses}=person;
+    const p=(color,dx,dy,w,h)=>pixel(color,x+dx,y+dy,w,h);
+    const wave=joined?3+Math.round(lift/2):step;
+    if(!joined||index===0||index===team.length-1){
+      if(!joined||index===0){p(outline,-13,22-wave,5,9);p(light,-12,23-wave,3,5);p(skin,-12,22-wave,3,3);}
+      if(!joined||index===team.length-1){p(outline,9,22-wave,5,9);p(light,10,23-wave,3,5);p(skin,10,22-wave,3,3);}
+    }
+    p(outline,-6,28+step,5,7);p(outline,2,28-step,5,7);
+    p('#46536b',-5,29+step,3,4);p('#46536b',3,29-step,3,4);
+    p('#ced1d7',-6,33+step,4,1);p('#ced1d7',3,33-step,4,1);
+    p(outline,-7,20,15,10);p(jacket,-6,21,13,8);
+    p(light,-6,22,3,6);p(light,4,22,3,6);
+    p('#f7e8d8',-3,21,7,4);p(tie,0,22,2,6);
+
+    if(style==='ponytail'){p(outline,7,7,6,13);p(hair,8,8,4,10);p(shine,10,10,1,6);}
+    if(style==='bun'){p(outline,4,-2,6,6);p(hair,5,-1,4,4);p(shine,6,-1,2,1);}
+    p(outline,-7,0,15,3);p(outline,-10,3,21,14);p(outline,-7,17,15,4);
+    p(skin,-8,7,17,9);p(skin,-6,16,13,3);
+    p('#ca8d78',-7,15,3,2);p('#ca8d78',5,15,3,2);
+    p(hair,-7,1,15,6);p(hair,-9,4,4,7);p(hair,7,4,3,7);
+    p(shine,-6,3,10,1);
+    if(style==='tousled'){p(hair,-5,-2,6,4);p(hair,1,-1,5,3);p(hair,1,7,5,2);p(hair,-6,6,6,2);}
+    if(style==='ponytail'){p(hair,-7,6,6,3);p(hair,4,6,4,2);p(shine,0,5,5,1);}
+    if(style==='bun'){p(hair,2,6,6,2);p(shine,-4,5,8,1);}
+    if(style==='fringe'){p(hair,-7,6,14,3);p(hair,-5,9,2,1);p(hair,3,9,3,1);p(shine,-3,5,7,1);}
+    if(glasses){
+      p(outline,-7,10,6,1);p(outline,2,10,6,1);p(outline,-7,14,6,1);p(outline,2,14,6,1);
+      p(outline,-7,11,1,3);p(outline,-2,11,1,3);p(outline,2,11,1,3);p(outline,7,11,1,3);p(outline,-1,12,3,1);
+      p('#ffe6c7',-6,11,2,1);p('#ffe6c7',3,11,2,1);
+    }
+    p(outline,-4,12,1,2);p(outline,5,12,1,2);
+    p('#723d43',-1,16,3,1);
+  });
+}
+function hideParty(){
+  cancelAnimationFrame(partyFrame);
+  clearTimeout(partyTimer);
+  finishParty.hidden=true;
+}
+function celebrateCompletion(){
+  hideParty();
+  const ctx=partyCanvas.getContext('2d');
+  const still=reducedMotion.matches;
+  if(ctx)drawParty(ctx,still?1400:0,still);
+  finishParty.hidden=false;
+  partyTimer=setTimeout(hideParty,partyDuration);
+  if(still||!ctx)return;
+  const started=performance.now();
+  function animate(now){
+    drawParty(ctx,now-started,false);
+    partyFrame=requestAnimationFrame(animate);
+  }
+  partyFrame=requestAnimationFrame(animate);
+}
 const taskChecks=Array.from(document.querySelectorAll('.task-check'));
 const taskProgress=document.getElementById('taskProgress');
 const taskProgressText=document.getElementById('taskProgressText');
 const taskStoragePrefix='sme-final-hub-task-';
+let wasComplete;
 function showTaskProgress(){
   const completed=taskChecks.filter(task=>task.checked).length;
+  const complete=taskChecks.length>0&&completed===taskChecks.length;
   taskProgress.value=completed;
   taskProgressText.textContent='已完成 '+completed+' / '+taskChecks.length+' 项（'+Math.round(completed/taskChecks.length*100)+'%）';
+  const justCompleted=wasComplete===false&&complete;
+  if(wasComplete&&!complete)hideParty();
+  wasComplete=complete;
+  if(justCompleted)celebrateCompletion();
 }
 taskProgress.max=taskChecks.length;
 taskChecks.forEach(task=>{
